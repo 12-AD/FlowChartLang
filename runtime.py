@@ -7,3 +7,13 @@ class RuntimeStatus(Enum):
     WAITING_INPUT = "waiting input"
     FINISHED = "finished"
     ERROR = "error"
+
+class RuntimeState:
+    def __init__(self):
+        self.variables: dict = {}
+        self.current_node: str | None = None
+        self.output: list = [] # list for output to be printed in the GUI
+        self.history: list = [] # list for storing the execution history, used for debugging and determining possible infinite loops
+        self.steps: int = 0  # number of steps the program has done
+        self.status: RuntimeStatus = RuntimeStatus.IDLE # status of the Runtime
+        self.error: str | None = None # text for the error that occured (if any)
