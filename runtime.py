@@ -1,4 +1,5 @@
 from enum import Enum
+from copy import deepcopy
 
 class RuntimeStatus(Enum):
     IDLE = "idle"
@@ -14,7 +15,7 @@ class RuntimeState:
         self.variables: dict = {}
         self.current_node: str | None = None
         self.output: list = [] # list for output to be printed in the GUI
-        self.history: list = [] # list for storing the execution history, used for debugging and determining possible infinite loops
+        self.history: list[dict] = [] # list for storing the execution history, used for debugging and determining possible infinite loops
         self.steps: int = 0  # number of steps the program has done
         self.status: RuntimeStatus = RuntimeStatus.IDLE # status of the Runtime
         self.error: str | None = None # text for the error that occured (if any)
@@ -31,3 +32,25 @@ class RuntimeState:
         
     def reset(self): # to reset just run the initializing class again
         self.__init__()
+    
+    def update_history(self):
+        self.history.append({
+            'steps' : self.steps,
+            'variables' : deepcopy(self.variables), # deep copy to avoid passing the address for the dict object
+            'current_node' : self.current_node,
+            'output' : deepcopy(self.output),
+            'status' : self.status,
+            'error' : self.error
+        })
+    def restore(self) -> bool: 
+        if not self.history:
+            return False # nothing to restore
+        
+        state = self.history.pop()
+        self.steps = state['steps']
+        self.variables = state['variables']
+        self.current_node = state['current_node']
+        self.output = state['output']
+        self.status = state['status']
+        self.error = state['error']
+        return True            
