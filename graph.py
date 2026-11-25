@@ -25,7 +25,7 @@ class Flowchart:
             self.remove_edge(edge_id) 
         del self.nodes[node_id]
 
-    def get_node(self, node_id: str) -> Edge:
+    def get_node(self, node_id: str) -> Node:
         return self.nodes[node_id]
 
     # Edge Functions
