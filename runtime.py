@@ -7,6 +7,7 @@ class RuntimeStatus(Enum):
     WAITING_INPUT = "waiting input"
     FINISHED = "finished"
     ERROR = "error"
+    STOPPED = "stopped"
 
 class RuntimeState:
     def __init__(self):
@@ -18,12 +19,12 @@ class RuntimeState:
         self.status: RuntimeStatus = RuntimeStatus.IDLE # status of the Runtime
         self.error: str | None = None # text for the error that occured (if any)
         
-    def set_varialbe(self, name:str , value):
+    def set_variable(self, name:str , value):
         self.variables[name] = value
         
     def get_variable(self, name): 
         if name not in self.variables:
-            raise(KeyError("That variable does not exist"))
+            raise(NameError("That variable does not exist"))
         return self.variables[name]
     def add_output(self, value):
         self.output.append(value)
