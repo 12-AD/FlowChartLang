@@ -19,6 +19,7 @@ class RuntimeState:
         self.steps: int = 0  # number of steps the program has done
         self.status: RuntimeStatus = RuntimeStatus.IDLE # status of the Runtime
         self.error: str | None = None # text for the error that occured (if any)
+        self.visited_states: set[tuple] = set()
         
     def set_variable(self, name:str , value):
         self.variables[name] = value
@@ -53,4 +54,17 @@ class RuntimeState:
         self.output = state['output']
         self.status = state['status']
         self.error = state['error']
+        self.visited_states.discard(
+        (self.current_node, frozenset(self.variables.items()))
+        )
         return True            
+    def is_repeated_state(self) -> bool: # checks to see if the variables and nodes have been the same before, if so that means with 100% certainty that this is an infinite loop
+        state = (
+            self.current_node,
+            frozenset(self.variables.items())
+        )
+        
+        if state in self.visited_states:
+            return True
+        self.visited_states.add(state)
+        return False
