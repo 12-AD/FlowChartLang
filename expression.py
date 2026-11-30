@@ -97,7 +97,7 @@ def _evaluate_node(expression_node, runtime_state: RuntimeState):
             left_value = _evaluate_node(
                 left_expression, runtime_state
             )  # evaluate the very left side first, (recursion)
-            
+
             """"
             The reason this for loop is used, is to handle chaining comparisons like '1 < x < 10 < y < 100', 
             ast requires the ops and comparators to be lists anyways so this addition is a nice QOL and doesn't affect the code much.
@@ -105,13 +105,20 @@ def _evaluate_node(expression_node, runtime_state: RuntimeState):
             
             It will first set a left and right, do the comparison, then it will set the new left to the current right, and the new right to the next comparator in the list
             """
-            for comparison_operator, right_expression in zip( # zip required to fix bug, solution on stack overflow, https://stackoverflow.com/questions/52083823/unpacking-multiple-arguments-from-a-list-in-a-for-loop
+            for (
+                comparison_operator,
+                right_expression,
+            ) in zip(  # zip required to fix bug, solution on stack overflow, https://stackoverflow.com/questions/52083823/unpacking-multiple-arguments-from-a-list-in-a-for-loop
                 comparison_operators,
                 right_expressions,
-            ): 
-                right_value = _evaluate_node(right_expression, runtime_state) # evaluate the current right side
- 
-                match comparison_operator: # match the operator to the right one, and do the proper comparison
+            ):
+                right_value = _evaluate_node(
+                    right_expression, runtime_state
+                )  # evaluate the current right side
+
+                match (
+                    comparison_operator
+                ):  # match the operator to the right one, and do the proper comparison
                     case ast.Eq():
                         comparison = left_value == right_value
                     case ast.NotEq():
@@ -126,13 +133,30 @@ def _evaluate_node(expression_node, runtime_state: RuntimeState):
                         comparison = left_value >= right_value
                     case _:
                         raise ValueError("Unsupported comparison")
-                if not comparison: # if one of the cases ends up as false, whole thing is false
+                if (
+                    not comparison
+                ):  # if one of the cases ends up as false, whole thing is false
                     return False
-                left_value = right_value # change the current left value to be the current right, for the next iteration
-            return True # if all pass return True
-        
-        
-        
+                left_value = right_value  # change the current left value to be the current right, for the next iteration
+            return True  # if all pass return True
+
+        case ast.BoolOp(op=ast.And(), values=operand_expressions):
+            # all() check if everything is True
+            return all(
+                _evaluate_node(operand_expression, runtime_state)
+                for operand_expression in operand_expressions
+            )
+
+        case ast.BoolOp(op=ast.Or(), values=operand_expressions):
+            # any() checks if any are true
+            return any(
+                _evaluate_node(operand_expression, runtime_state)
+                for operand_expression in operand_expressions
+            )
+            
+        case ast.UnaryOp(op=ast.Not(), operand=operand_expression):
+            return not _evaluate_node(operand_expression, runtime_state)
+
         # ------ The Else ------
         case _:
             raise ValueError("Unsupported expression")
