@@ -1,4 +1,5 @@
-from models import Node, Edge, NodeType
+from models import Edge, Node, NodeType
+
 
 class Flowchart:
     def __init__(self):
@@ -15,14 +16,14 @@ class Flowchart:
     def remove_node(self, node_id: str):
         if node_id not in self.nodes:
             raise KeyError("Node can't be deleted since it doesn't exist")
-        
+
         delete_q = []
 
-        for edge_id, edge in self.edges.items(): # delete adjacent edges
+        for edge_id, edge in self.edges.items():  # delete adjacent edges
             if edge.source == node_id or edge.target == node_id:
                 delete_q.append(edge_id)
         for edge_id in delete_q:
-            self.remove_edge(edge_id) 
+            self.remove_edge(edge_id)
         del self.nodes[node_id]
 
     def get_node(self, node_id: str) -> Node:
@@ -38,51 +39,52 @@ class Flowchart:
         if edge.id in self.edges:
             raise ValueError("Edge already exists")
         self.edges[edge.id] = edge
-        
+
     def remove_edge(self, edge_id: str):
         del self.edges[edge_id]
-    
-    def get_edge(self, edge_id:str) -> Edge:
+
+    def get_edge(self, edge_id: str) -> Edge:
         return self.edges[edge_id]
-    
-    def get_outgoing_edges(self, node_id:str) -> list[Edge]:
+
+    def get_outgoing_edges(self, node_id: str) -> list[Edge]:
         if node_id not in self.nodes:
-            raise  KeyError("Node does not exist")
+            raise KeyError("Node does not exist")
         outgoing = []
-        
+
         for edge in self.edges.values():
             if edge.source == node_id:
                 outgoing.append(edge)
         return outgoing
 
-    def get_incoming_edges(self, node_id:str) -> list[Edge]:
-            if node_id not in self.nodes:
-                raise  KeyError("Node does not exist")
-            incoming = []
-            
-            for edge in self.edges.values():
-                if edge.target == node_id:
-                    incoming.append(edge)
-            return incoming
-    
+    def get_incoming_edges(self, node_id: str) -> list[Edge]:
+        if node_id not in self.nodes:
+            raise KeyError("Node does not exist")
+        incoming = []
+
+        for edge in self.edges.values():
+            if edge.target == node_id:
+                incoming.append(edge)
+        return incoming
+
     def get_successors(self, node_id: str) -> list[Node]:
         successors = []
-        
+
         for edge in self.get_outgoing_edges(node_id):
             successors.append(self.get_node(edge.target))
-            
+
         return successors
+
     def get_predecessors(self, node_id: str) -> list[Node]:
-            predecessors = []
-            
-            for edge in self.get_incoming_edges(node_id):
-                predecessors.append(self.get_node(edge.source))
-                
-            return predecessors
-    
+        predecessors = []
+
+        for edge in self.get_incoming_edges(node_id):
+            predecessors.append(self.get_node(edge.source))
+
+        return predecessors
+
     def get_start_node(self) -> Node:
         starting_nodes = []
-        
+
         for node in self.nodes.values():
             if node.type == NodeType.START:
                 starting_nodes.append(node)
@@ -91,16 +93,15 @@ class Flowchart:
         if len(starting_nodes) > 1:
             raise ValueError("Multiple start nodes found")
         return starting_nodes[0]
-    
+
     def get_end_nodes(self) -> list[Node]:
         ends = []
-        
+
         for node in self.nodes.values():
             if node.type == NodeType.END:
                 ends.append(node)
         return ends
-    
+
     def clear(self):
         self.edges.clear()
         self.nodes.clear()
-                        
