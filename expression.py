@@ -47,7 +47,7 @@ def execute_assignment(expression: str, runtime_state: RuntimeState):
 
 def _evaluate_node(expression_node, runtime_state: RuntimeState):
     """
-    Later more operations can we added such as mod, floordiv, powers, 
+    Later more operations can we added such as mod, floordiv, powers,
     """
     match expression_node:
         # ------ Special Cases ------
@@ -86,8 +86,53 @@ def _evaluate_node(expression_node, runtime_state: RuntimeState):
             return _evaluate_node(left_expression, runtime_state) / _evaluate_node(
                 right_expression, runtime_state
             )
+
+        # ------ Boolean Operations and Comparisons ------
+
+        case ast.Compare(
+            left=left_expression,
+            ops=comparison_operators,
+            comparators=right_expressions,
+        ):
+            left_value = _evaluate_node(
+                left_expression, runtime_state
+            )  # evaluate the very left side first, (recursion)
             
+            """"
+            The reason this for loop is used, is to handle chaining comparisons like '1 < x < 10 < y < 100', 
+            ast requires the ops and comparators to be lists anyways so this addition is a nice QOL and doesn't affect the code much.
+            it was a fairly easy change.
             
+            It will first set a left and right, do the comparison, then it will set the new left to the current right, and the new right to the next comparator in the list
+            """
+            for comparison_operator, right_expression in zip( # zip required to fix bug, solution on stack overflow, https://stackoverflow.com/questions/52083823/unpacking-multiple-arguments-from-a-list-in-a-for-loop
+                comparison_operators,
+                right_expressions,
+            ): 
+                right_value = _evaluate_node(right_expression, runtime_state) # evaluate the current right side
+ 
+                match comparison_operator: # match the operator to the right one, and do the proper comparison
+                    case ast.Eq():
+                        comparison = left_value == right_value
+                    case ast.NotEq():
+                        comparison = left_value != right_value
+                    case ast.Lt():
+                        comparison = left_value < right_value
+                    case ast.LtE():
+                        comparison = left_value <= right_value
+                    case ast.Gt():
+                        comparison = left_value > right_value
+                    case ast.GtE():
+                        comparison = left_value >= right_value
+                    case _:
+                        raise ValueError("Unsupported comparison")
+                if not comparison: # if one of the cases ends up as false, whole thing is false
+                    return False
+                left_value = right_value # change the current left value to be the current right, for the next iteration
+            return True # if all pass return True
         
+        
+        
+        # ------ The Else ------
         case _:
             raise ValueError("Unsupported expression")
