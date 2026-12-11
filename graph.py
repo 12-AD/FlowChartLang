@@ -105,3 +105,57 @@ class Flowchart:
     def clear(self):
         self.edges.clear()
         self.nodes.clear()
+    
+    # ------ functions to handle branching ------
+    def _branch_targets(self, node_id: str) -> dict[bool | None, str]:
+        node = self.get_node(node_id)
+        edges = self.get_outgoing_edges(node_id)
+
+        if node.type is NodeType.END: # check the end doesn't connect to anythign
+            if edges:
+                raise ValueError("end can't connect to other nodes")
+            return {}
+
+        if node.type is NodeType.DECISION: # check that every decision branch has 1 False and 1 True
+            true_edges = [edge for edge in edges if edge.branch is True]
+            false_edges = [edge for edge in edges if edge.branch is False]
+
+            if len(edges) == 2 and len(true_edges) == len(false_edges) == 1:
+                return {True: true_edges[0].target, False: false_edges[0].target}
+
+            raise ValueError("decision must have exactly 1 true branch and 1 false branch")
+
+        if len(edges) == 1 and edges[0].branch is None: # if there's only one, outgoing edge and the branch is None (meaning not a decision of any kind)
+            return {None: edges[0].target}
+
+        raise ValueError("this node needs exactly one unlableled edge")
+
+    def get_next_node(self, node_id: str, result: bool | None = None) -> Node | None:
+        node = self.get_node(node_id)
+        targets = self._branch_targets(node_id)
+
+        if result is not None and type(result) is not bool: # check that is bool if it's not none
+            raise ValueError("a branch result must be True or False.")
+         
+        if node.type is NodeType.END:
+            if result is not None:
+                raise ValueError("end shouldn't take a branch result")
+            return None
+        
+        if node.type is NodeType.DECISION:
+            if result is None:
+                raise ValueError("decision must be true or false result")
+        
+        elif result is not None:
+            raise ValueError("this node takes no branch results")
+
+        return self.get_node(targets[result])
+
+    def validate_branches(self) -> dict[str, str]:
+        errors = {}
+        for node_id in self.nodes:
+            try:
+                self._branch_targets(node_id)
+            except ValueError as error:
+                errors[node_id] = str(error)
+        return errors
