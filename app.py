@@ -3,11 +3,11 @@ Original Demo: http://js.cytoscape.org/demos/visual-style/
 """
 import dash
 from dash import html
-
+import dash_bootstrap_components as dbc
 import dash_cytoscape as cyto
 from stylesheet import stylesheet
 
-app = dash.Dash(__name__)
+app = dash.Dash(__name__, external_stylesheets=[dbc.themes.DARKLY])
 server = app.server
 
 
@@ -71,11 +71,9 @@ app.layout = html.Div(
             layout={"name": "cose", "padding": 10},
             stylesheet=stylesheet,
             style={
-                "width": "100%",
-                "height": "100%",
-                "position": "absolute",
-                "left": 0,
-                "top": 0,
+            "width": "100%",
+            "height": "600px",
+            "backgroundColor": "#222222"
             },
         )
     ]
