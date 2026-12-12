@@ -30,6 +30,15 @@ flowchart.add_edge(Edge(output.id, end.id))
 
 app.layout = html.Div([
     html.H1("FlowchartLang"),
+    
+    dbc.ButtonGroup([
+        dbc.Button("Start", id="add-start", color="success"), # these names like success, danger, etc... corespond to a color in the docs
+        dbc.Button("End", id="add-end", color="danger"),
+        dbc.Button("Assignment", id="add-assignment", color="primary"),
+        dbc.Button("Decision", id="add-decision", color="warning"),
+        dbc.Button("Input", id="add-input", color="info"),
+        dbc.Button("Output", id="add-output", color="secondary"),
+    ]),
 
     cyto.Cytoscape(
         id="flowchart",
