@@ -3,6 +3,8 @@ from graph import Flowchart
 from models import NodeType
 from runtime import RuntimeState, RuntimeStatus
 
+MAX_STEPS = 1000
+
 
 class Interpreter:
     def __init__(self, flowchart: Flowchart):
@@ -15,18 +17,24 @@ class Interpreter:
         self.runtime.current_node = starting_node.id
         self.runtime.status = RuntimeStatus.RUNNING
         
-    def run(self, max_steps : int = 1000): # set a max step variable to ensure loops don't do forever, freezing the program
+    def run(self): # set a max step variable to ensure loops don't do forever, freezing the program
         while self.runtime.status == RuntimeStatus.RUNNING:
-            if self.runtime.steps >= max_steps: # give a steps error if max steps is reached
-                self.runtime.status = RuntimeStatus.ERROR
-                self.runtime.error = "Maximum steps allowed reached"
-                return
             self.step()
             
-        
     def step(self):
+        try:
+            self._execute_step()
+        except (KeyError, ValueError, TypeError) as e:
+            self.runtime.status = RuntimeStatus.ERROR
+            self.runtime.error = str(e)
+        
+    def _execute_step(self):
         if self.runtime.status != RuntimeStatus.RUNNING:
             return 
+        if self.runtime.steps>=MAX_STEPS:
+            self.runtime.status = RuntimeStatus.ERROR
+            self.runtime.error = "Max steps allowed reached"
+            return
         
         node = self.flowchart.get_node(self.runtime.current_node)
         
@@ -34,6 +42,11 @@ class Interpreter:
             self.runtime.status = RuntimeStatus.WAITING_INPUT
             return
         
+        
+        if self.runtime.is_repeated_state():
+            self.runtime.status = RuntimeStatus.ERROR
+            self.runtime.error = "infinite Loop Detected"
+            return
         self.runtime.update_history()
         
         match node.type:
@@ -72,3 +85,9 @@ class Interpreter:
     def rusume(self):
         if self.runtime.status == RuntimeStatus.PAUSED:
             self.runtime.status = RuntimeStatus.RUNNING
+            
+    def step_back(self):
+        if self.runtime.restore(): # if history isn't empty
+            self.runtime.status = RuntimeStatus.PAUSED
+            return True
+        return False
