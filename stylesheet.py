@@ -1,37 +1,91 @@
-stylesheet=[
+stylesheet = [
+    # ------ Default Node Styling ------
+    # These properties apply to every node unless overridden
     {
         "selector": "node",
         "style": {
-            "shape": "data(faveShape)",
-            "width": "mapData(weight, 40, 80, 20, 60)",
-            "content": "data(name)",
-            "text-valign": "center",
-            "text-outline-width": 2,
-            "text-outline-color": "data(faveColor)",
-            "background-color": "data(faveColor)",
-            "color": "#fff",
+            "label": "data(label)",  # Get the label from the node's data
+            "color": "#ffffff",  # Text color
+            "background-color": "#303030",  # Node fill color
+            "text-valign": "center",  # Vertical text alignment
+            "text-halign": "center",  # Horizontal text alignment
+            "font-size": "14px",
+            "width": 140,
+            "height": 50,
+            "border-width": 2,
         },
     },
+
+    # ------ Flowchart Node Types ------
+    # Start: rounded rectangle with a green border
+    {
+        "selector": ".start",
+        "style": {
+            "shape": "round-rectangle",
+            "border-color": "#00bc8c",
+        },
+    },
+    # End: rounded rectangle with a red border
+    {
+        "selector": ".end",
+        "style": {
+            "shape": "round-rectangle",
+            "border-color": "#e74c3c",
+        },
+    },
+    # Assignment: rectangle representing a process or calculation
+    {
+        "selector": ".assignment",
+        "style": {
+            "shape": "rectangle",
+            "border-color": "#3498db",
+        },
+    },
+    # Decision: diamond representing a True or False condition
+    {
+        "selector": ".decision",
+        "style": {
+            "shape": "diamond",
+            "border-color": "#f39c12",
+            "width": 150,
+            "height": 90,
+        },
+    },
+    # Input: parallelogram representing user input
+    {
+        "selector": ".input",
+        "style": {
+            "shape": "rhomboid",
+            "border-color": "#17a2b8",
+        },
+    },
+    # Output: parallelogram representing program output
+    {
+        "selector": ".output",
+        "style": {
+            "shape": "rhomboid",
+            "border-color": "#9b59b6",
+        },
+    },
+    # ------ Default Edge Styling ------
+    # Edges represent the direction of program execution.
     {
         "selector": "edge",
         "style": {
-            "curve-style": "bezier",
-            "opacity": 0.666,
-            "width": "mapData(strength, 70, 100, 2, 6)",
-            "target-arrow-shape": "triangle",
-            "source-arrow-shape": "circle",
-            "line-color": "data(faveColor)",
-            "source-arrow-color": "data(faveColor)",
-            "target-arrow-color": "data(faveColor)",
+            "width": 2,  # Line thickness
+            "line-color": "#888888",
+            "target-arrow-color": "#888888",
+            "target-arrow-shape": "triangle",  # Arrow points towards destination
+            "curve-style": "bezier",  # Allows curved connections
         },
     },
+    # ------ Selected Node Styling ------
+    # Applied when the user selects a node on the canvas.
     {
-        "selector": ":selected",
-        "style": {"border-width": 3, "border-color": "#333"},
+        "selector": "node:selected",
+        "style": {
+            "border-color": "#ffffff",
+            "border-width": 3,
+        },
     },
-    {
-        "selector": "edge.questionable",
-        "style": {"line-style": "dotted", "target-arrow-shape": "diamond"},
-    },
-    {"selector": ".faded", "style": {"opacity": 0.25, "text-opacity": 0}},
 ]
