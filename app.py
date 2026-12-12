@@ -36,6 +36,7 @@ app.layout = html.Div([
         elements=flowchart_to_dash_elements(flowchart),
         stylesheet=stylesheet,
         layout={"name": "breadthfirst", "directed": True},
+        wheelSensitivity=0.2,
         style={
             "width": "100%",
             "height": "80vh",
