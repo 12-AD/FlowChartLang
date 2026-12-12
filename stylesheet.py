@@ -79,6 +79,28 @@ stylesheet = [
             "curve-style": "bezier",  # Allows curved connections
         },
     },
+    # true decision branch
+    {
+        "selector" : "edge.true",
+        "style": {
+            "label" : "data(label)",
+            "color" : "#00bc8c",
+            "line-color": "#00bc8c",
+            "target-arrow-color" : "#00bc8c"
+        },
+    },
+    # false decision branch
+    {
+            "selector" : "edge.false",
+            "style": {
+                "label" : "data(label)",
+                "color" : "#e74c3c",
+                "line-color": "#e74c3c",
+                "target-arrow-color" : "#e74c3c"
+        },
+    },
+        
+    
     # ------ Selected Node Styling ------
     # Applied when the user selects a node on the canvas.
     {

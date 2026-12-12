@@ -2,47 +2,38 @@ from dash import Dash, html
 import dash_cytoscape as cyto
 import dash_bootstrap_components as dbc
 
+from graph import Flowchart
+from models import Node, Edge, NodeType
 from stylesheet import stylesheet
+from gui_utils import flowchart_to_dash_elements
+
 
 app = Dash(__name__, external_stylesheets=[dbc.themes.CYBORG])
 app.title = "FlowchartLang"
+# temp flowchart for testing
+
+flowchart = Flowchart()
+
+start = Node(NodeType.START)
+assignment = Node(NodeType.ASSIGNMENT, "x = 5")
+output = Node(NodeType.OUTPUT, "x * 2")
+end = Node(NodeType.END)
+
+for node in [start, assignment, output, end]:
+    flowchart.add_node(node)
+
+flowchart.add_edge(Edge(start.id, assignment.id))
+flowchart.add_edge(Edge(assignment.id, output.id))
+flowchart.add_edge(Edge(output.id, end.id))
+
+# l
 
 app.layout = html.Div([
     html.H1("FlowchartLang"),
 
     cyto.Cytoscape(
         id="flowchart",
-        elements=[
-            {
-                "data": {"id": "start", "label": "Start"},
-                "classes": "start",
-            },
-            {
-                "data": {"id": "input", "label": "Input x"},
-                "classes": "input",
-            },
-            {
-                "data": {"id": "assignment", "label": "x = x + 1"},
-                "classes": "assignment",
-            },
-            {
-                "data": {"id": "decision", "label": "x > 5"},
-                "classes": "decision",
-            },
-            {
-                "data": {"id": "output", "label": "Output x"},
-                "classes": "output",
-            },
-            {
-                "data": {"id": "end", "label": "End"},
-                "classes": "end",
-            },
-            {"data": {"source": "start", "target": "input"}},
-            {"data": {"source": "input", "target": "assignment"}},
-            {"data": {"source": "assignment", "target": "decision"}},
-            {"data": {"source": "decision", "target": "output"}},
-            {"data": {"source": "output", "target": "end"}},
-        ],
+        elements=flowchart_to_dash_elements(flowchart),
         stylesheet=stylesheet,
         layout={"name": "breadthfirst", "directed": True},
         style={
