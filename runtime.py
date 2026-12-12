@@ -2,7 +2,7 @@ from copy import deepcopy
 from enum import Enum
 
 
-class RuntimeStatus(Enum):
+class RuntimeStatus(Enum): # enum to enforce all the correct states and make sure no wrong states are used in code
     IDLE = "idle"
     RUNNING = "running"
     PAUSED = "paused"

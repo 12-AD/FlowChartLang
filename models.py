@@ -2,8 +2,8 @@ import uuid
 from enum import Enum
 
 
-class NodeType(Enum):
-    START = "start"
+class NodeType(Enum): # enum to enfored node types and ensure no other types are used
+    START = "start" 
     END = "end"
     ASSIGNMENT = "assignment"
     DECISION = "decision"
