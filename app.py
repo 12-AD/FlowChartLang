@@ -5,10 +5,10 @@ import dash_bootstrap_components as dbc
 from stylesheet import stylesheet
 
 app = Dash(__name__, external_stylesheets=[dbc.themes.CYBORG])
-app.title = "FlowVM"
+app.title = "FlowchartLang"
 
 app.layout = html.Div([
-    html.H1("FlowVM"),
+    html.H1("FlowchartLang"),
 
     cyto.Cytoscape(
         id="flowchart",
