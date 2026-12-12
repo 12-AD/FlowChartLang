@@ -13,9 +13,13 @@ class Interpreter:
         
     def start(self):
         self.runtime.reset()
-        starting_node = self.flowchart.get_start_node()
-        self.runtime.current_node = starting_node.id
-        self.runtime.status = RuntimeStatus.RUNNING
+        try:    
+            starting_node = self.flowchart.get_start_node()
+            self.runtime.current_node = starting_node.id
+            self.runtime.status = RuntimeStatus.RUNNING
+        except ValueError as e:
+            self.runtime.status = RuntimeStatus.ERROR
+            self.runtime.error = str(e)
         
     def run(self): # set a max step variable to ensure loops don't do forever, freezing the program
         while self.runtime.status == RuntimeStatus.RUNNING:
@@ -24,7 +28,7 @@ class Interpreter:
     def step(self):
         try:
             self._execute_step()
-        except (KeyError, ValueError, TypeError) as e:
+        except Exception as e:  # noqa: BLE001
             self.runtime.status = RuntimeStatus.ERROR
             self.runtime.error = str(e)
         
@@ -82,7 +86,7 @@ class Interpreter:
     def pause(self):
         if self.runtime.status == RuntimeStatus.RUNNING:
             self.runtime.status = RuntimeStatus.PAUSED
-    def rusume(self):
+    def resume(self):
         if self.runtime.status == RuntimeStatus.PAUSED:
             self.runtime.status = RuntimeStatus.RUNNING
             
