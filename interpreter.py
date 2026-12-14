@@ -21,7 +21,7 @@ class Interpreter:
             self.runtime.status = RuntimeStatus.ERROR
             self.runtime.error = str(e)
         
-    def run(self): # set a max step variable to ensure loops don't do forever, freezing the program
+    def run(self): # this function whill likely be useless since a new one will be implemented using dash's timer
         while self.runtime.status == RuntimeStatus.RUNNING:
             self.step()
             

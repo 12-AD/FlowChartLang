@@ -5,7 +5,6 @@ from dash import dcc, html
 from gui_utils import flowchart_to_dash_elements
 from stylesheet import stylesheet
 
-
 # right click menu items
 CONTEXT_MENU = [
     {"id": "edit-expression", "label": "Edit expression", "availableOn": ["node"]},
@@ -13,7 +12,7 @@ CONTEXT_MENU = [
     {"id": "delete-node", "label": "Delete node", "availableOn": ["node"]},
     {"id": "delete-edge", "label": "Delete edge", "availableOn": ["edge"]},
 ]
-
+DELAY = 1000
 
 def create_layout(flowchart):
     # build gui using flowchart as parameter
@@ -28,6 +27,28 @@ def create_layout(flowchart):
             dbc.Button("Input", id="input", color="info"),
             dbc.Button("Output", id="output", color="secondary"),
         ]),
+        # buttons for controlling the runtime
+        html.Hr(),
+        dbc.ButtonGroup([
+        dbc.Button("Run", id="run", color="success"),
+        dbc.Button("Pause", id="pause", color="warning"),
+        dbc.Button("Step Forward", id="step", color="primary"),
+        dbc.Button("Step Back", id="step-back", color="primary"),
+        dbc.Button("Stop", id="stop", color="danger"),
+        dbc.Button("Reset", id="reset", color="secondary"),
+        ]),
+        
+        
+        # timer used to control speed of run
+        dcc.Interval(
+        id="execution-timer",
+        interval=DELAY, # triggers a callback every 500ms 
+        disabled=True,
+        ),
+        
+        # display to show status, by defuault idle
+        html.P("Idle", id="runtime-status"),
+        
 
         # Dash stores the unfinished editor action in the browser:
         # - source node
@@ -68,6 +89,23 @@ def create_layout(flowchart):
             autoRefreshLayout=False,  # auto refresh off prevents nodes from auto sorting when a user creates a new one
             wheelSensitivity=0.2,
             contextMenu=CONTEXT_MENU, # pass the menu object created at the top
-            style={"width": "100%", "height": "80vh", "backgroundColor": "#222222"},
+            style={"width": "100%", "height": "60vh", "backgroundColor": "#222222"},
         ),
+        
+        
+        # creates the runtime display for variables, output, and errors
+        dbc.Row([
+            dbc.Col([
+                html.H4("Variables"),
+                html.Pre(id="variables-display"),
+            ]),
+            dbc.Col([
+                html.H4("Output"),
+                html.Pre(id="output-display"),
+            ]),
+        ]),
+        html.P(id="error-display", style={"color": "red"}),
+        
+        
+        
     ])

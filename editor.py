@@ -12,7 +12,7 @@ def connect_nodes(flowchart, source, target, branch=None):
     if flowchart.get_node(source).type == NodeType.END:
         return False
 
-    # A normal edge has branch=None. A decision can have one True and one False edge.
+    # a normal edge has branch=None. A decision can have one True and one False edge.
     for edge in flowchart.get_outgoing_edges(source):
         if edge.branch is branch:
             return False
