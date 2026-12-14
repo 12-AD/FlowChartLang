@@ -1,6 +1,5 @@
 stylesheet = [
-    # ------ Default Node Styling ------
-    # These properties apply to every node unless overridden
+    # default node styling
     {
         "selector": "node",
         "style": {
@@ -16,8 +15,7 @@ stylesheet = [
         },
     },
 
-    # ------ Flowchart Node Types ------
-    # Start: rounded rectangle with a green border
+    # start
     {
         "selector": ".start",
         "style": {
@@ -25,7 +23,7 @@ stylesheet = [
             "border-color": "#00bc8c",
         },
     },
-    # End: rounded rectangle with a red border
+    # end
     {
         "selector": ".end",
         "style": {
@@ -33,7 +31,7 @@ stylesheet = [
             "border-color": "#e74c3c",
         },
     },
-    # Assignment: rectangle representing a process or calculation
+    # assignment
     {
         "selector": ".assignment",
         "style": {
@@ -41,7 +39,7 @@ stylesheet = [
             "border-color": "#3498db",
         },
     },
-    # Decision: diamond representing a True or False condition
+    # decision
     {
         "selector": ".decision",
         "style": {
@@ -51,7 +49,7 @@ stylesheet = [
             "height": 90,
         },
     },
-    # Input: parallelogram representing user input
+    # input
     {
         "selector": ".input",
         "style": {
@@ -59,7 +57,7 @@ stylesheet = [
             "border-color": "#17a2b8",
         },
     },
-    # Output: parallelogram representing program output
+    # output
     {
         "selector": ".output",
         "style": {
@@ -67,8 +65,7 @@ stylesheet = [
             "border-color": "#9b59b6",
         },
     },
-    # ------ Default Edge Styling ------
-    # Edges represent the direction of program execution.
+    # default edge
     {
         "selector": "edge",
         "style": {
@@ -99,7 +96,7 @@ stylesheet = [
                 "target-arrow-color" : "#e74c3c"
         },
     },
-     # Highlight selected edges
+     # highlight an edge
     {
     "selector": "edge:selected",
     "style": {
@@ -108,9 +105,7 @@ stylesheet = [
         "target-arrow-color": "#ffffff",
         },
     },   
-    
-    # ------ Selected Node Styling ------
-    # Applied when the user selects a node on the canvas.
+    # applied when a node is clicked on
     {
         "selector": "node:selected",
         "style": {

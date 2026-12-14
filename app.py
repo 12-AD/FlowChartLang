@@ -18,7 +18,7 @@ CONTEXT_MENU = [
     {"id": "delete-edge", "label": "Delete edge", "availableOn": ["edge"]},
 ]
 
-# Temporary example graph. This is shared Python state for the local, single-user app.
+# temp graph
 
 flowchart = Flowchart()
 start = Node(NodeType.START)
