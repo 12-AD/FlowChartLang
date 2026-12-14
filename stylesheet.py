@@ -99,7 +99,15 @@ stylesheet = [
                 "target-arrow-color" : "#e74c3c"
         },
     },
-        
+     # Highlight selected edges
+    {
+    "selector": "edge:selected",
+    "style": {
+        "width": 4,
+        "line-color": "#ffffff",
+        "target-arrow-color": "#ffffff",
+        },
+    },   
     
     # ------ Selected Node Styling ------
     # Applied when the user selects a node on the canvas.
