@@ -17,7 +17,6 @@ def evaluate_expression(expression: str, runtime_state: RuntimeState):
     Args:
         expression (str): the expression to be evaluated
         runtime_state (RuntimeState): runtime state, its own class
-
     Returns:
         Value
     """
@@ -108,7 +107,7 @@ def _evaluate_node(expression_node, runtime_state: RuntimeState):
             for (
                 comparison_operator,
                 right_expression,
-            ) in zip(  # zip required to fix bug, solution on stack overflow, https://stackoverflow.com/questions/52083823/unpacking-multiple-arguments-from-a-list-in-a-for-loop
+            ) in zip(  # zip requirzed to fix bug, solution on stack overflow, https://stackoverflow.com/questions/52083823/unpacking-multiple-arguments-from-a-list-in-a-for-loop
                 comparison_operators,
                 right_expressions,
             ):

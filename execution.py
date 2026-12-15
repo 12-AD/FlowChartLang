@@ -5,6 +5,7 @@ from stylesheet import stylesheet
 
 
 def register_execution_callbacks(app, interpreter):
+    # remember whether to resume or not after recieving input
     resume_after_input = False
     @app.callback(
         Output("variables-display", "children"),
@@ -35,6 +36,7 @@ def register_execution_callbacks(app, interpreter):
         nonlocal resume_after_input # nonlocal will allow the callback to change this variable despite being defined in the function surrounding it.
         button = ctx.triggered_id  # get what triggered the callback
         runtime = interpreter.runtime
+        # check if input popup is open
         was_waiting = runtime.status == RuntimeStatus.WAITING_INPUT
         input_error = ""
         if button == "run":
@@ -112,7 +114,7 @@ def register_execution_callbacks(app, interpreter):
                     "background-color": "#505050",
                     },
                 })
-        # Open the input popup only when the interpreter needs input.
+        # open the input popup only when input needed
         waiting_for_input = runtime.status == RuntimeStatus.WAITING_INPUT
 
         input_prompt = ""
@@ -122,7 +124,7 @@ def register_execution_callbacks(app, interpreter):
             node = interpreter.flowchart.get_node(runtime.current_node)
             input_prompt = f"Enter a value for {node.expression}"
 
-            # Clear the previous value when opening the popup.
+            # clear the previous value when opening up a popup
             if not was_waiting:
                 input_value_update = ""
         return (

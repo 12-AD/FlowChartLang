@@ -11,7 +11,7 @@ from models import Edge, Node, NodeType
 app = Dash(__name__, external_stylesheets=[dbc.themes.CYBORG])
 app.title = "FlowchartLang"
 
-# temp graph
+# example graph
 
 flowchart = Flowchart()
 start = Node(NodeType.START)

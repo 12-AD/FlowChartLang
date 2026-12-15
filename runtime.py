@@ -39,6 +39,8 @@ class RuntimeState:
     def reset(self):  # to reset just run the initializing class again
         self.__init__()
 
+    # save the current runtime before executing the next node,
+    # deep copy prevents previous states from getting affected
     def update_history(self):
         self.history.append(
             {
@@ -52,7 +54,7 @@ class RuntimeState:
                 "error": self.error,
             }
         )
-
+    # history acts like a stack, you can restore which pops the top out, 
     def restore(self) -> bool:
         if not self.history:
             return False  # nothing to restore
@@ -64,6 +66,7 @@ class RuntimeState:
         self.output = state["output"]
         self.status = state["status"]
         self.error = state["error"]
+        # remove this state (pop) since we stepped back
         self.visited_states.discard(
             (self.current_node, frozenset(self.variables.items()))
         )
@@ -71,7 +74,7 @@ class RuntimeState:
 
     def is_repeated_state(
         self,
-    ) -> bool:  # checks to see if the variables and nodes have been the same before, if so that means with 100% certainty that this is an infinite loop
+    ) -> bool:  # checks to see if the variables and nodes have been the same before, if so that means this is prob an infinite loop
         state = (self.current_node, frozenset(self.variables.items()))
 
         if state in self.visited_states:
