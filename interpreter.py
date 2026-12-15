@@ -1,3 +1,6 @@
+from ast import literal_eval
+from keyword import iskeyword
+
 from expression import evaluate_expression, execute_assignment
 from graph import Flowchart
 from models import NodeType
@@ -42,7 +45,10 @@ class Interpreter:
         
         node = self.flowchart.get_node(self.runtime.current_node)
         
-        if node.type == NodeType.INPUT: # input is not complete yet, find some way of intergrating with GUI
+        if node.type == NodeType.INPUT:
+            name = node.expression.strip()
+            if not name.isidentifier() or iskeyword(name): # here to make sure a user puts a variable in and not some expressions
+                raise ValueError("invalid variable name for input ") 
             self.runtime.status = RuntimeStatus.WAITING_INPUT
             return
         
@@ -76,7 +82,37 @@ class Interpreter:
             case _:
                 raise ValueError("unknown node type")
         self.runtime.steps += 1
-        
+    def provide_input(self, text, resume=False):
+        if self.runtime.status != RuntimeStatus.WAITING_INPUT:
+            return
+
+        node = self.flowchart.get_node(self.runtime.current_node)
+
+        # convert the user's text into a Python value without using eval().
+        try:
+            value = literal_eval(text or "")
+        except (ValueError, SyntaxError):
+            raise ValueError("Enter a number, True or False") from None
+
+        if type(value) not in (int, float, bool):
+            raise ValueError("Enter a number, True or False")
+
+        next_node = self.flowchart.get_next_node(node.id)
+
+        # save the runtime
+        self.runtime.update_history()
+        self.runtime.set_variable(node.expression.strip(), value)
+        self.runtime.current_node = next_node.id
+        self.runtime.steps += 1
+
+        # clear the visited states because new user inputs can change the llop
+        self.runtime.visited_states.clear()
+
+        if resume:
+            self.runtime.status = RuntimeStatus.RUNNING
+        else:
+            self.runtime.status = RuntimeStatus.PAUSED    
+            
     def reset(self):
         self.runtime.reset()
         

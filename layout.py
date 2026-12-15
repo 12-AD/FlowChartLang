@@ -26,6 +26,7 @@ def create_layout(flowchart):
             dbc.Button("Decision", id="decision", color="warning"),
             dbc.Button("Input", id="input", color="info"),
             dbc.Button("Output", id="output", color="secondary"),
+            dbc.Button("Clear Flowchart", id="clear", color="danger"),
         ]),
         # buttons for controlling the runtime
         html.Hr(),
@@ -77,7 +78,19 @@ def create_layout(flowchart):
                 dbc.Button("Cancel", id="cancel-branch", color="secondary"),
             ]),
         ], id="branch-modal", is_open=False, backdrop="static", keyboard=False), # give it the id "branch-modal", set it to be closed by default
-
+        # pop up for inputting a value into an input node
+        dbc.Modal([
+            dbc.ModalHeader("Input", close_button=False),
+            dbc.ModalBody([
+                html.P(id="input-prompt"),
+                dbc.Input(id="input-value", type="text"),
+                html.P(id="input-error", style={"color": "red"}),
+            ]),
+            dbc.ModalFooter([
+                dbc.Button("Cancel", id="cancel-input", color="secondary"),
+                dbc.Button("Submit", id="submit-input", color="success"),
+            ]),
+        ], id="input-modal", is_open=False, backdrop="static", keyboard=False),
         # -------------------------------------
 
         # ------- cytoscape (graph-like UI component) -------

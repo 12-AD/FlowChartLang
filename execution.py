@@ -1,11 +1,11 @@
-from dash import Input, Output, ctx
+from dash import Input, Output, State, ctx, no_update
 
 from runtime import RuntimeStatus
 from stylesheet import stylesheet
 
 
 def register_execution_callbacks(app, interpreter):
-
+    resume_after_input = False
     @app.callback(
         Output("variables-display", "children"),
         Output("output-display", "children"),
@@ -14,7 +14,11 @@ def register_execution_callbacks(app, interpreter):
         Output("execution-timer", "disabled"),
         Output("pause", "children"),
         Output("flowchart", "stylesheet"),
-
+        Output("input-modal", "is_open"),
+        Output("input-prompt", "children"),
+        Output("input-error", "children"),
+        Output("input-value", "value"),
+        State("input-value", "value"),
         Input("run", "n_clicks"),
         Input("pause", "n_clicks"),
         Input("step", "n_clicks"),
@@ -23,12 +27,16 @@ def register_execution_callbacks(app, interpreter):
         Input("reset", "n_clicks"),
         Input("execution-timer", "n_intervals"),
         Input("flowchart", "elements"),
+        Input("submit-input", "n_clicks"),
+        Input("cancel-input", "n_clicks"),
         prevent_initial_call=True,
     )
-    def update_execution(*args):
+    def update_execution(input_text, *args):
+        nonlocal resume_after_input # nonlocal will allow the callback to change this variable despite being defined in the function surrounding it.
         button = ctx.triggered_id  # get what triggered the callback
         runtime = interpreter.runtime
-
+        was_waiting = runtime.status == RuntimeStatus.WAITING_INPUT
+        input_error = ""
         if button == "run":
             interpreter.start()
 
@@ -42,10 +50,13 @@ def register_execution_callbacks(app, interpreter):
         # execute one step every time the timer triggers
         elif button == "execution-timer":
             if runtime.status == RuntimeStatus.RUNNING:
+                resume_after_input = True
                 interpreter.step()
 
         # execute one step and pause
         elif button == "step":
+            resume_after_input = False
+
             if runtime.status == RuntimeStatus.IDLE:
                 interpreter.start()
             elif runtime.status == RuntimeStatus.PAUSED:
@@ -53,7 +64,14 @@ def register_execution_callbacks(app, interpreter):
 
             interpreter.step()
             interpreter.pause()
+        elif button == "submit-input":
+            try:
+                interpreter.provide_input(input_text, resume_after_input)
+            except ValueError as error:
+                input_error = str(error)
 
+        elif button == "cancel-input":
+            interpreter.stop()
         # pause execution and restore the previous step
         elif button == "step-back":
             interpreter.pause()
@@ -94,13 +112,29 @@ def register_execution_callbacks(app, interpreter):
                     "background-color": "#505050",
                     },
                 })
-            
+        # Open the input popup only when the interpreter needs input.
+        waiting_for_input = runtime.status == RuntimeStatus.WAITING_INPUT
+
+        input_prompt = ""
+        input_value_update = no_update
+
+        if waiting_for_input:
+            node = interpreter.flowchart.get_node(runtime.current_node)
+            input_prompt = f"Enter a value for {node.expression}"
+
+            # Clear the previous value when opening the popup.
+            if not was_waiting:
+                input_value_update = ""
         return (
-            "\n".join(variables),
-            "\n".join(output),
-            runtime.error or "",
-            runtime.status.value.capitalize(),
-            timer_disabled,
-            pause_label,
-            current_stylesheet,
+        "\n".join(variables),
+        "\n".join(output),
+        runtime.error or "",
+        runtime.status.value.capitalize(),
+        timer_disabled,
+        pause_label,
+        current_stylesheet,
+        waiting_for_input,
+        input_prompt,
+        input_error,
+        input_value_update,
         )

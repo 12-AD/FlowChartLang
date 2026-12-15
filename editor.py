@@ -40,6 +40,7 @@ def register_editor_callbacks(app, flowchart):
         Input("decision", "n_clicks"),
         Input("input", "n_clicks"),
         Input("output", "n_clicks"),
+        Input("clear", "n_clicks"),
         prevent_initial_call=True, # by default, dash executes a call back when first launched even if the user didn't click anything.
     )
     def update_flowchart(state, expression, menu, clicked, *clicks):
@@ -112,7 +113,9 @@ def register_editor_callbacks(app, flowchart):
                 branch = False
 
             graph_changed = connect_nodes(flowchart, source, target, branch)
-
+        elif button == "clear":
+            flowchart.clear()
+            graph_changed = True
         elif button in ("cancel-expression", "cancel-branch"):
             # create an empty state to close the pop up
             next_state = {}
