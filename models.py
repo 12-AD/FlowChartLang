@@ -10,14 +10,14 @@ class NodeType(Enum): # enum to enfored node types and ensure no other types are
     INPUT = "input"
     OUTPUT = "output"
 
-
+# calss for node, with represents one instruction in the flowchart
 class Node:
     def __init__(self, node_type: NodeType, expression: str = ""):
         self.id = str(uuid.uuid4())
         self.type = node_type
         self.expression = expression
 
-
+# class for edge, the arrowsi n the flowchart 
 class Edge:
     def __init__(self, source: str, target: str, branch: bool | None = None):
         self.id = str(uuid.uuid4())

@@ -66,6 +66,7 @@ def register_execution_callbacks(app, interpreter):
 
             interpreter.step()
             interpreter.pause()
+        # submit the input and dispolay an error if the value is invalid
         elif button == "submit-input":
             try:
                 interpreter.provide_input(input_text, resume_after_input)

@@ -1,7 +1,8 @@
 from models import Edge, Node, NodeType
 
+
 # represents the graph using dictionaries for edges and nodes
-# each node and edge will be a key value entry, where the key is an ID, and the value is the Node object
+# each node and edge will be a key value entry, where the key is an ID, and the value is the Node/edge object
 class Flowchart:
     def __init__(self):
         self.nodes: dict[str, Node] = {}
