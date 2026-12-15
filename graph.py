@@ -1,6 +1,7 @@
 from models import Edge, Node, NodeType
 
-
+# represents the graph using dictionaries for edges and nodes
+# each node and edge will be a key value entry, where the key is an ID, and the value is the Node object
 class Flowchart:
     def __init__(self):
         self.nodes: dict[str, Node] = {}
@@ -16,7 +17,8 @@ class Flowchart:
     def remove_node(self, node_id: str):
         if node_id not in self.nodes:
             raise KeyError("Node can't be deleted since it doesn't exist")
-
+        
+        # collect the edges first 
         delete_q = []
 
         for edge_id, edge in self.edges.items():  # delete adjacent edges
@@ -46,6 +48,7 @@ class Flowchart:
     def get_edge(self, edge_id: str) -> Edge:
         return self.edges[edge_id]
 
+    # return all edges that come from a node
     def get_outgoing_edges(self, node_id: str) -> list[Edge]:
         if node_id not in self.nodes:
             raise KeyError("Node does not exist")
@@ -56,6 +59,7 @@ class Flowchart:
                 outgoing.append(edge)
         return outgoing
 
+    # get all edges that go to a node
     def get_incoming_edges(self, node_id: str) -> list[Edge]:
         if node_id not in self.nodes:
             raise KeyError("Node does not exist")
@@ -66,6 +70,7 @@ class Flowchart:
                 incoming.append(edge)
         return incoming
 
+    # find the nodes that can be reached from this node
     def get_successors(self, node_id: str) -> list[Node]:
         successors = []
 
@@ -74,6 +79,7 @@ class Flowchart:
 
         return successors
 
+    # find nodes that connect to this node
     def get_predecessors(self, node_id: str) -> list[Node]:
         predecessors = []
 
@@ -82,6 +88,7 @@ class Flowchart:
 
         return predecessors
 
+    # flowchart must have one start node, and this finds it or raises an error 
     def get_start_node(self) -> Node:
         starting_nodes = []
 
@@ -106,7 +113,8 @@ class Flowchart:
         self.edges.clear()
         self.nodes.clear()
     
-    # ------ functions to handle branching ------
+    # -validate the outgoing edges of a node and map each branchg to its destination 
+    # decision nodes use true or false, normal use None
     def _branch_targets(self, node_id: str) -> dict[bool | None, str]:
         node = self.get_node(node_id)
         edges = self.get_outgoing_edges(node_id)
@@ -130,6 +138,7 @@ class Flowchart:
 
         raise ValueError("this node needs exactly one unlableled edge")
 
+    # determine the next node during execution
     def get_next_node(self, node_id: str, result: bool | None = None) -> Node | None:
         node = self.get_node(node_id)
         targets = self._branch_targets(node_id)
@@ -151,6 +160,7 @@ class Flowchart:
 
         return self.get_node(targets[result])
 
+    # check every nodes outgoing conenctions and check for errors
     def validate_branches(self) -> dict[str, str]:
         errors = {}
         for node_id in self.nodes:
